@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block body %}
+<h2>{% if r %}Edit review {{ r.review_id }}{% else %}New review{% endif %}</h2>
+<p class="small">Only completed reviews are stored. A reviewer cannot review a paper they wrote.</p>
+<form method="post" action="{% if r %}/reviews/{{ r.review_id }}{% else %}/reviews{% endif %}">
+  <div class="row">
+    <div><label>Paper</label>
+      {% if r %}<input type="text" value="{{ r.paper_id }}" disabled>
+      {% else %}<select name="paper_id">{% for p in papers %}<option value="{{ p.paper_id }}">{{ p.paper_id }}: {{ p.title }} ({{ p.status }})</option>{% endfor %}</select>{% endif %}</div>
+    <div><label>Reviewer</label>
+      {% if r %}<input type="text" value="{{ r.reviewer_id }}" disabled>
+      {% else %}<select name="reviewer_id">{% for v in reviewers %}<option value="{{ v.reviewer_id }}">{{ v.reviewer_id }}: {{ v.name }}</option>{% endfor %}</select>{% endif %}</div>
+  </div>
+  <div class="row">
+    <div><label>Overall score (1 to 5)</label><input type="number" name="overall_score" value="{{ r.overall_score if r else 3 }}"></div>
+    <div><label>Recommendation</label><select name="recommendation">
+      <option {% if r and r.recommendation == 'accept' %}selected{% endif %}>accept</option>
+      <option {% if r and r.recommendation == 'reject' %}selected{% endif %}>reject</option></select></div>
+    <div><label>Submission date</label><input type="date" name="review_submission_date" value="{{ r.review_submission_date if r else today }}"></div>
+  </div>
+  <label>Comments for authors</label><textarea name="comments_for_authors">{{ r.comments_for_authors if r else '' }}</textarea>
+  <label>Confidential comments (optional)</label><textarea name="confidential_comments">{{ (r.confidential_comments if r else '') or '' }}</textarea>
+  <button>Save</button> <a href="/reviews">Cancel</a>
+</form>
+{% endblock %}

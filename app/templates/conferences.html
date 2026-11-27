@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block body %}
+<h2>Conferences (read-only)</h2>
+{% for d in data %}
+<h3>{{ d.c.conference_id }}: {{ d.c.acronym }}, {{ d.c.name }}</h3>
+<p>{{ d.c.city }}, {{ d.c.country }}. {{ d.c.start_date }} to {{ d.c.end_date }}.
+   Submission deadline {{ d.c.submission_deadline }}, review deadline {{ d.c.review_deadline }}.<br>
+   Hosts: {{ d.hosts }}</p>
+<table><tr><th>Track</th><th>Research area</th><th>Coordinator</th></tr>
+{% for t in d.tracks %}<tr><td>{{ t.track_id }}: {{ t.name }}</td><td>{{ t.research_area }}</td><td>{{ t.coordinator }}</td></tr>{% endfor %}</table>
+<p><b>Reviewer pool:</b> {% for r in d.pool %}{{ r.reviewer_id }}: {{ r.name }} ({{ r.years_experience }} y){% if not loop.last %}, {% endif %}{% endfor %}</p>
+{% endfor %}
+{% endblock %}

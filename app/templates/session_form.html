@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block body %}
+<h2>{% if s %}Edit session {{ s.session_id }}{% else %}New session{% endif %}</h2>
+<form method="post" action="{% if s %}/sessions/{{ s.session_id }}{% else %}/sessions{% endif %}">
+  <label>Title</label><input type="text" name="title" value="{{ s.title if s else '' }}">
+  <div class="row">
+    <div><label>Conference</label><select name="conference_id">
+      {% for c in conferences %}<option value="{{ c.conference_id }}" {% if s and s.conference_id == c.conference_id %}selected{% endif %}>{{ c.conference_id }}: {{ c.acronym }} ({{ c.city }})</option>{% endfor %}</select></div>
+    <div><label>Chair (must be in the conference reviewer pool)</label><select name="chair_id">
+      {% for r in reviewers %}<option value="{{ r.reviewer_id }}" {% if s and s.chair_id == r.reviewer_id %}selected{% endif %}>{{ r.reviewer_id }}: {{ r.name }} (pools: {{ r.pools or '-' }})</option>{% endfor %}</select></div>
+  </div>
+  <div class="row">
+    <div><label>Date</label><input type="date" name="session_date" value="{{ s.session_date if s else '' }}"></div>
+    <div><label>Start time</label><input type="time" name="start_time" value="{{ s.start_time.strftime('%H:%M') if s else '' }}"></div>
+    <div><label>End time</label><input type="time" name="end_time" value="{{ s.end_time.strftime('%H:%M') if s else '' }}"></div>
+    <div><label>Room</label><input type="text" name="room_label" value="{{ s.room_label if s else '' }}"></div>
+  </div>
+  <button>Save</button> <a href="/sessions">Cancel</a>
+</form>
+{% if s %}
+<h3>Papers in this session</h3>
+<ul>{% for p in papers %}<li><a href="/papers/{{ p.paper_id }}">{{ p.paper_id }}: {{ p.title }}</a></li>{% else %}<li>None (empty session).</li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

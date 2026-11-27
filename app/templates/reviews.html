@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block body %}
+<h2>Reviews</h2>
+<a class="btn" href="/reviews/new">+ New review</a>
+<table>
+<tr><th>ID</th><th>Paper</th><th>Reviewer</th><th>Score</th><th>Recommendation</th><th>Date</th><th></th></tr>
+{% for r in reviews %}
+<tr><td>{{ r.review_id }}</td><td>{{ r.paper_id }}: {{ r.title }}</td><td>{{ r.reviewer_id }}: {{ r.reviewer }}</td>
+  <td>{{ r.overall_score }}</td><td>{{ r.recommendation }}</td><td>{{ r.review_submission_date }}</td>
+  <td><a href="/reviews/{{ r.review_id }}/edit">Edit</a>
+    <form class="inline" method="post" action="/reviews/{{ r.review_id }}/delete" onsubmit="return confirm('Delete this review?')"><button>Delete</button></form></td></tr>
+{% endfor %}
+</table>
+{% endblock %}

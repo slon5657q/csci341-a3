@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block body %}
+<h2>{% if u %}Edit user {{ u.user_id }}{% else %}New user{% endif %}</h2>
+<form method="post" action="{% if u %}/users/{{ u.user_id }}{% else %}/users{% endif %}">
+  <div class="row">
+    <div><label>Given name</label><input type="text" name="given_name" value="{{ u.given_name if u else '' }}"></div>
+    <div><label>Surname</label><input type="text" name="surname" value="{{ u.surname if u else '' }}"></div>
+  </div>
+  <label>Email (unique)</label><input type="text" name="email" value="{{ u.email if u else '' }}">
+  <div class="row">
+    <div><label>Affiliation</label><input type="text" name="affiliation" value="{{ u.affiliation if u else '' }}"></div>
+    <div><label>Country</label><input type="text" name="country" value="{{ u.country if u else '' }}"></div>
+    <div><label>Phone (optional)</label><input type="text" name="phone_number" value="{{ (u.phone_number if u else '') or '' }}"></div>
+  </div>
+  <fieldset><legend><label><input type="checkbox" name="is_author" {% if not u or u.is_author %}checked{% endif %}> Author profile</label></legend>
+    <label>ORCID (optional)</label><input type="text" name="orcid" value="{{ (u.orcid if u else '') or '' }}">
+    <label>Research areas (comma separated)</label><input type="text" name="research_areas" value="{{ areas }}">
+  </fieldset>
+  <fieldset><legend><label><input type="checkbox" name="is_reviewer" {% if u and u.is_reviewer %}checked{% endif %}> Reviewer profile</label></legend>
+    <label>Years of reviewing experience</label><input type="number" name="years_experience" min="0" value="{{ (u.years_experience if u and u.years_experience is not none else 0) }}">
+    <label>Expertise (comma separated)</label><input type="text" name="expertise" value="{{ expertise }}">
+  </fieldset>
+  <p class="small">A user must have at least one profile. Reviewer pools of conferences are managed by the seed script.</p>
+  <button>Save</button> <a href="/users">Cancel</a>
+</form>
+{% endblock %}

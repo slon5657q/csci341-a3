@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block body %}
+<h2>Sessions</h2>
+<a class="btn" href="/sessions/new">+ New session</a>
+<table>
+<tr><th>ID</th><th>Title</th><th>Conference</th><th>Date</th><th>Time</th><th>Room</th><th>Chair</th><th>Papers</th><th></th></tr>
+{% for s in sessions %}
+<tr><td>{{ s.session_id }}</td><td>{{ s.title }}</td><td>{{ s.acronym }}</td><td>{{ s.session_date }}</td>
+  <td>{{ s.start_time }} - {{ s.end_time }}</td><td>{{ s.room_label }}</td><td>{{ s.chair }}</td><td>{{ s.papers }}</td>
+  <td><a href="/sessions/{{ s.session_id }}/edit">Edit</a>
+    <form class="inline" method="post" action="/sessions/{{ s.session_id }}/delete" onsubmit="return confirm('Delete this session? Its papers stay but become unscheduled.')"><button>Delete</button></form></td></tr>
+{% endfor %}
+</table>
+{% endblock %}

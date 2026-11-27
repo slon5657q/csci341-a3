@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block body %}
+<h2>Schedule (view accepted_paper_schedule)</h2>
+<table>
+<tr><th>Conf.</th><th>Date</th><th>Time</th><th>Room</th><th>Session</th><th>Chair</th><th>Paper</th><th>Track</th><th>Corresponding author</th></tr>
+{% for r in sched %}
+<tr><td>{{ r.conference_acronym }}</td><td>{{ r.session_date }}</td><td>{{ r.start_time }} - {{ r.end_time }}</td><td>{{ r.room_label }}</td>
+  <td>{{ r.session_id }}: {{ r.session_title }}</td><td>{{ r.chair_name }}</td>
+  <td>{{ r.paper_id }}: {{ r.paper_title }}</td><td>{{ r.track_name }}</td>
+  <td>{{ r.corresponding_author_name }} ({{ r.corresponding_author_email }})</td></tr>
+{% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block body %}
+<h2>{% if p %}Paper {{ p.paper_id }}{% else %}New paper{% endif %}</h2>
+<form method="post" action="{% if p %}/papers/{{ p.paper_id }}{% else %}/papers{% endif %}">
+  <label>Title</label><input type="text" name="title" value="{{ p.title if p else '' }}">
+  <label>Abstract</label><textarea name="abstract">{{ p.abstract if p else '' }}</textarea>
+  <div class="row">
+    <div><label>Track</label>
+      <select name="track_id">{% for t in tracks %}
+        <option value="{{ t.track_id }}" {% if p and p.track_id == t.track_id %}selected{% endif %}>{{ t.acronym }} / {{ t.name }}</option>
+      {% endfor %}</select></div>
+    <div><label>Status</label>
+      <select name="status">{% for s in statuses %}
+        <option {% if p and p.status == s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}</select></div>
+    <div><label>Submission date</label><input type="date" name="submission_date" value="{{ p.submission_date if p else today }}"></div>
+  </div>
+  <label>Session (only accepted papers, same conference as the track)</label>
+  <select name="session_id"><option value="">(none)</option>
+    {% for s in sessions %}
+    <option value="{{ s.session_id }}" {% if p and p.session_id == s.session_id %}selected{% endif %}>{{ s.session_id }}: {{ s.title }} ({{ s.acronym }}, {{ s.session_date }})</option>
+    {% endfor %}</select>
+  <label>Keywords (comma separated)</label><input type="text" name="keywords" value="{{ keywords }}">
+
+  <label>Authors (slot order = author position; pick the corresponding author)</label>
+  <table>
+    <tr><th>Position</th><th>Author</th><th>Corresponding</th></tr>
+    {% for slot in slots %}
+    {% set cur = current.get(slot) %}
+    <tr><td>{{ slot }}</td>
+      <td><select name="author_id"><option value="">(empty)</option>
+        {% for a in authors %}<option value="{{ a.author_id }}" {% if cur and cur.author_id == a.author_id %}selected{% endif %}>{{ a.author_id }}: {{ a.name }}</option>{% endfor %}
+      </select></td>
+      <td><input type="radio" name="corresponding" value="{{ slot }}" {% if (cur and cur.is_corresponding) or (not cur and not p and slot == 1) %}checked{% endif %}></td></tr>
+    {% endfor %}
+  </table>
+  {% if not p %}
+  <label>File location of version 1 (a path or URL, no upload)</label><input type="text" name="file_location" value="files/new_paper/v1.pdf">
+  {% endif %}
+  <button>{% if p %}Save paper{% else %}Create paper{% endif %}</button> <a href="/papers">Back</a>
+</form>
+
+{% if p %}
+<form method="post" action="/papers/{{ p.paper_id }}/delete" onsubmit="return confirm('Delete paper with its versions, keywords, authors and reviews?')">
+  <button>Delete this paper</button></form>
+
+<h3>Versions</h3>
+<p class="small">The highest version number is the current version. Gaps are allowed.</p>
+<table>
+<tr><th>No.</th><th>File location</th><th>Uploaded</th><th>Change note</th><th></th></tr>
+{% for v in versions %}
+<tr>
+  <form method="post" action="/papers/{{ p.paper_id }}/versions/{{ v.version_no }}">
+  <td>{{ v.version_no }}</td>
+  <td><input type="text" name="file_location" value="{{ v.file_location }}"></td>
+  <td>{{ v.uploaded_at }}</td>
+  <td><input type="text" name="change_note" value="{{ v.change_note or '' }}"></td>
+  <td><button>Update</button>
+  </form>
+  <form class="inline" method="post" action="/papers/{{ p.paper_id }}/versions/{{ v.version_no }}/delete"><button>Delete</button></form></td>
+</tr>
+{% endfor %}
+</table>
+<form method="post" action="/papers/{{ p.paper_id }}/versions">
+  <b>Add version:</b>
+  <div class="row">
+    <div><label>Number (empty = next)</label><input type="number" name="version_no" min="1"></div>
+    <div><label>File location</label><input type="text" name="file_location"></div>
+    <div><label>Change note</label><input type="text" name="change_note"></div>
+  </div>
+  <button>Add version</button>
+</form>
+
+<h3>Reviews of this paper</h3>
+<table><tr><th>ID</th><th>Reviewer</th><th>Score</th><th>Recommendation</th></tr>
+{% for r in reviews %}<tr><td><a href="/reviews/{{ r.review_id }}/edit">{{ r.review_id }}</a></td><td>{{ r.reviewer }}</td><td>{{ r.overall_score }}</td><td>{{ r.recommendation }}</td></tr>
+{% else %}<tr><td colspan="4">No reviews yet.</td></tr>{% endfor %}</table>
+{% endif %}
+{% endblock %}

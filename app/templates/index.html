@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Research Conference and Paper Review System</h1>
+<p>CSCI 341, Assignment 3. Simple admin pages for the database.</p>
+<ul>
+  <li><a href="/users">Users</a> ({{ counts.app_user }}) with author and reviewer profiles</li>
+  <li><a href="/papers">Papers</a> ({{ counts.paper }}) with authors, keywords and versions</li>
+  <li><a href="/reviews">Reviews</a> ({{ counts.review }})</li>
+  <li><a href="/sessions">Sessions</a> ({{ counts.conference_session }})</li>
+  <li><a href="/conferences">Conferences</a> ({{ counts.conference }}), read-only: tracks, hosts, reviewer pools</li>
+  <li><a href="/schedule">Schedule</a>, the view <code>accepted_paper_schedule</code></li>
+</ul>
+{% endblock %}
